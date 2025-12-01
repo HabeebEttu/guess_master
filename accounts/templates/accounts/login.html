@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+      <div class="login-container">
+      <div class="login-form-container">
+        <form class="login-form" method="POST">
+            {% csrf_token %}
+          <div class="login-form-title">
+            <h1 class="title">Welcome to Guess Master</h1>
+            <h4 class="sub-title">Join thousands of players worldwide</h4>
+          </div>
+          <div class="auth-choice-container">
+            <div class="auth-choice">
+              <div class="login-choice active">Login</div>
+              <div class="signup-choice">Register</div>
+            </div>
+          </div>
+          <div class="form-fields">
+            <div class="form-field">
+              <label for="email"> Email </label>
+              <input
+                type="email"
+                name="email"
+                id="email"
+                class="form-input"
+                placeholder="Enter your email"
+              />
+            </div>
+            <div class="form-field">
+              <label for="pass"> Password </label>
+              <input
+                type="password"
+                name="pass"
+                id="pass"
+                class="form-input"
+                placeholder="Enter your password"
+              />
+            </div>
+          </div>
+          <div class="terms-row">
+            <div class="terms-conditions">
+              <!-- <div class="check">
+                <input type="checkbox" name="terms" id="check" />
+              </div> -->
+              <!-- <label for="check"> Accept terms and conditions </label> -->
+            </div>
+            <div class="forgot-link"><a href="">Forgot Password</a></div>
+          </div>
+          <div class="submit-btn">
+            <button><i class="fas fa-signin-in-alt"></i> Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+{% endblock content %}

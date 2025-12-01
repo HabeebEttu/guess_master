@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+  
+    <div class="container">
+        <div class="leaderboard-container">
+                <div class="leaderboard-header">
+                    <h1 class="leaderboard-title">Global Leaderboard</h1>
+                    <h4 class="leaderboard-subtitle">See how you rank among the number guessers worldwide</h4>
+                </div>
+                <div class="leaderboard">
+                    <div class="leaderboard-tab-header">
+                        <div class="leaderboard-tab">Daily</div>
+                        <div class="leaderboard-tab">Weekly</div>
+                        <div class="leaderboard-tab active">All Time</div>
+                    </div>
+                    <div class="items">
+                    <div class="leaderboard-item">
+                      <div class="left-item">
+                            <div class="leaderboard-id">#1</div>
+                            <div class="leaderboard-username">NU</div>
+                            <div class="leaderboard-stats"><h3 class="">Number Ninja</h3>
+                            <div class="">
+                                <span>45 games</span> •
+                                <span>42 wins</span>
+                            </div>
+                            </div>
+                        </div>
+                            <div class="leaderboard-points">
+                                <div class="point">9,850 </div><div>Points</div>
+                            </div>
+                    </div>
+                    <div class="leaderboard-item">
+                      <div class="left-item">
+                            <div class="leaderboard-id">#2</div>
+                            <div class="leaderboard-username">GU</div>
+                            <div class="leaderboard-stats"><h3 class="">Guess Genius</h3>
+                            <div class="">
+                                <span>38 games</span> •
+                                <span>35 wins</span>
+                            </div>
+                            </div>
+                        </div>
+                            <div class="leaderboard-points">
+                                <div class="point">9,720 </div><div>Points</div>
+                            </div>
+                    </div><div class="leaderboard-item"><div class="left-item">
+                            <div class="leaderboard-id">#3</div>
+                            <div class="leaderboard-username">MA</div>
+                            <div class="leaderboard-stats"><h3 class="">Math Master</h3>
+                            <div class="">
+                                <span>52 games</span> •
+                                <span>47 wins</span>
+                            </div>
+                            </div>
+                        </div>
+                            <div class="leaderboard-points">
+                                <div class="point">9,650 </div><div>Points</div>
+                            </div>
+                    </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+     
+{% endblock content %}
+{% block script %}
+  
+{% endblock script %}

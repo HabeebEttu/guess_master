@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}
+      Login
+    {% endblock title %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/brands.min.css"
+      integrity="sha512-WxpJXPm/Is1a/dzEdhdaoajpgizHQimaLGL/QqUIAjIihlQqlPQb1V9vkGs9+VzXD7rgI6O+UsSKl4u5K36Ydw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/fontawesome.min.css"
+      integrity="sha512-M5Kq4YVQrjg5c2wsZSn27Dkfm/2ALfxmun0vUE3mPiJyK53hQBHYCVAtvMYEC7ZXmYLg8DVG4tF8gD27WmDbsg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/regular.min.css"
+      integrity="sha512-x3gns+l9p4mIK7vYLOCUoFS2P1gavFvnO9Its8sr0AkUk46bgf9R51D8xeRUwCSk+W93YbXWi19BYzXDNBH5SA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/svg.min.css"
+      integrity="sha512-st1GzIoIPUBkxblWvRRTd+MkVD9R7hJpZ8Ea1er9AuDVRtFQjhtDtnGwoFXTQYfS1KoXy2QfQmCQicMxVLwzog=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body>
+    <nav class="navbar-container">
+      <div class="navbar">
+        <div class="logo">
+          <div class="logo-background">
+            <i class="fas fa-dice dice-icon"></i>
+          </div>
+          <h1>Guess Master</h1>
+        </div>
+        <div class="login-button">
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" style="color: white; text-decoration: none;">
+          <i class="fas fa-user user-icon"></i>
+          <span class="login-text">Logout</span></a>
+          {% else %}
+          <a href="{% url 'login' %}" style="color: white; text-decoration: none;">
+          <i class="fas fa-user user-icon"></i>
+          <span class="login-text">Login</span></a>
+          {% endif %}
+          
+        </div>
+      </div>
+    </nav>
+    {% block content %}
+      
+    {% endblock content %}
+    <footer>
+        <div class="footer">
+      <div class="title-row">
+        <div class="footer-title">
+        <div class="logo-background">
+            <i class="fas fa-dice dice-icon"></i>
+          
+
+        </div><h2>GuessMaster</h2> </div>
+        <div class="footer-description">
+          The ultimate number guessing game experience. Challenge yourself and
+          compete with players worldwide
+        </div>
+      </div>
+      <div class="game-row">
+        <div class="game-title"><h2>Game</h2></div>
+        <div class="game-list">
+          <ul>
+            <li>Play Now</li>
+          </ul>
+          <ul>
+            <li>Leaderboard</li>
+          </ul>
+          <ul>
+            <li>How to Play</li>
+          </ul>
+          <ul>
+            <li>Game Rules</li>
+          </ul>
+        </div>
+      </div>
+      <div class="support-row">
+        <div class="support-title"><h2>Support</h2></div>
+        <div class="support-list">
+          <ul>
+            <li>Contact Us</li>
+          </ul>
+          <ul>
+            <li>Feedback</li>
+          </ul>
+          <ul>
+            <li>FAQ</li>
+          </ul>
+          <ul>
+            <li>Privacy Policy</li>
+          </ul>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-title"><h2>Contact</h2></div>
+        <div class="contact-list">
+          <span><i class="fab fa-twitter"></i></span
+          ><span><i class="fab fa-facebook"></i></span
+          ><span><i class="fab fa-instagram"></i></span
+          ><span><i class="fab fa-discord"></i></span>
+        </div>
+      </div>
+      </div>
+      <div class="divider">
+        &copy; 2024 GuessMaster. All rights reserved. Made with ❤️ for number
+        game enthusiasts.
+      </div>
+    </footer>
+    {% block script %}
+      
+    {% endblock script %}
+  </body>
+</html>

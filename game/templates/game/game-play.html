@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+    <main>
+        <div class="game-container" style="padding-top:40px ;">
+            <div class="grid">
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h1 class="card-title">Guess the Number</h1>
+                            <p class="card-subtitle">Range: {{min_val}} - {{max_val}}</p>
+                        </div>
+                        
+                        {% if not session or not session.id %}
+                            <!-- No Session State -->
+                            <div class="game-over-section">
+                                <div class="game-over-emoji">⚠️</div>
+                                <h2 class="game-over-title">No Active Game</h2>
+                                <p class="game-over-message">Please select a difficulty level to start playing.</p>
+                                <a href="{% url 'level' %}" class="try-again-btn">Select Level</a>
+                            </div>
+                        {% elif game_over %}
+                            <!-- Game Over State -->
+                            <div class="game-over-section">
+                                <div class="game-over-emoji">😌</div>
+                                <h2 class="game-over-title">Game Over!</h2>
+                                <p class="game-over-message">The number was <span class="correct-number">{{correct_number}}</span></p>
+                                <a href="{% url 'level' %}" class="try-again-btn">Try Again</a>
+                            </div>
+                        {% else %}
+                            <!-- Active Game State -->
+                            <div class="game-input-section">
+                                <form method="post" id="guess-form">
+                                    {% csrf_token %}
+                                    <input 
+                                        type="number" 
+                                        name="guess"
+                                        id="guess-input"
+                                        class="number-input" 
+                                        placeholder="Enter a number between {{min_val}} and {{max_val}}"
+                                        min="{{min_val}}"
+                                        max="{{max_val}}"
+                                        required
+                                    >
+                                    <button type="submit" class="submit-game-btn" id="submit-btn">
+                                        <i class="fas fa-paper-plane"></i>
+                                        Submit Guess
+                                    </button>
+                                </form>
+                                
+                                <!-- Feedback Area for AJAX responses -->
+                                <div id="feedback-area" style="margin-top: 1rem; text-align: center; min-height: 30px;"></div>
+                            </div>
+                        {% endif %}
+                        
+                        <h3 style="margin-top: 2rem; font-weight: 600;">Previous Guesses:</h3>
+    
+                        <div id="guess-history" class="guess-history" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem;">
+                            {% for attempt in attempts reversed %}
+                                <div class="guess-item" data-hint="{{ attempt.hint }}">
+                                    <div style="padding: 0.75rem; background-color: #fef9c3; border-radius: 0.375rem; text-align: center; color: #78350f;">
+                                        <strong>{{ attempt.guess }}</strong> - {{ attempt.hint|title }}!
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div id="empty-message" style="text-align: center; color: #6b7280;">
+                                    Start by submitting your first guess.
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <div class="small-card">
+                        <h2 class="small-card-header">
+                            <i class="fas fa-bullseye" style="color: #2563eb;"></i>
+                            Game Stats
+                        </h2>
+                        <div class="stats-list">
+                            <div class="stat-row">
+                                <span>Difficulty:</span>
+                                <span class="badge">{{difficulty|upper}}</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Attempts Left:</span>
+                                <span id="attempts-left" style="font-weight: 700; color: #2563eb;">{{attempts_left}}</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Current Score:</span>
+                                <span id="current-score" style="font-weight: 700; color: #16a34a;">{{current_score}}</span>
+                            </div>
+                            <div class="progress-section">
+                                <div class="progress-header">
+                                    <span>Progress:</span>
+                                    <span id="progress-text">{{attempts_made}}/{{total_attempts}}</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="progress-fill" class="progress-fill" style="width: {{progress_percentage}}%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="small-card">
+                        <h2 class="small-card-header">
+                            <i class="fas fa-lightbulb" style="color: #ca8a04;"></i>
+                            Tips
+                        </h2>
+                        <ul class="tips-list">
+                            <li>• Use binary search strategy for better results</li>
+                            <li>• Start with the middle number of the range</li>
+                            <li>• Each wrong guess reduces your score by 50 points</li>
+                            <li>• Fewer attempts = higher final score</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+{% endblock content %}
+
+{% block script %}
+{% if session and session.id %}
+<script>
+    const guessForm = document.getElementById('guess-form');
+    
+    // Only run AJAX script if form exists (active game)
+    if (!guessForm) {
+        console.log('No active game form found');
+    } else {
+        const guessInput = document.getElementById('guess-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const attemptsLeftSpan = document.getElementById('attempts-left');
+        const currentScoreSpan = document.getElementById('current-score');
+        const feedbackArea = document.getElementById('feedback-area');
+        const guessHistoryList = document.getElementById('guess-history');
+        const emptyMessage = document.getElementById('empty-message');
+        const progressText = document.getElementById('progress-text');
+        const progressFill = document.getElementById('progress-fill');
+
+        // Dynamically generated AJAX URL
+        const ajaxUrl = "{% url 'process_guess_ajax' session_id=session.id %}";
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            guessForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // STOP PAGE RELOAD
+
+            const guessValue = guessInput.value;
+            if (!guessValue) return;
+
+            // Disable button during request
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            // Send POST request
+            fetch(ajaxUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                },
+                body: JSON.stringify({ guess: guessValue })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errorData => {
+                        throw new Error(errorData.error || 'Request failed');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Remove the "No guesses yet" message
+                if (emptyMessage) {
+                    emptyMessage.remove();
+                }
+                
+                // Update History List
+                const newGuessItem = document.createElement('div');
+                newGuessItem.className = 'guess-item';
+                newGuessItem.innerHTML = `
+                    <div style="padding: 0.75rem; background-color: #fef9c3; border-radius: 0.375rem; text-align: center; color: #78350f;">
+                        <strong>${data.guess}</strong> - ${data.hint.replace(/_/g, ' ').toUpperCase()}!
+                    </div>
+                `;
+                guessHistoryList.insertBefore(newGuessItem, guessHistoryList.firstChild);
+
+                // Update Attempts Left
+                attemptsLeftSpan.textContent = data.attempts_left;
+                
+                // Update Current Score
+                if (data.score !== undefined) {
+                    currentScoreSpan.textContent = data.score;
+                }
+                
+                // Update Progress
+                if (data.attempts_made !== undefined && data.total_attempts !== undefined) {
+                    progressText.textContent = `${data.attempts_made}/${data.total_attempts}`;
+                    const progressPercentage = (data.attempts_made / data.total_attempts) * 100;
+                    progressFill.style.width = `${progressPercentage}%`;
+                }
+                
+                // Update Feedback Area
+                let feedbackText = data.hint.replace(/_/g, ' ').toUpperCase();
+                feedbackArea.innerHTML = `<strong style="color: orange;">${feedbackText}!</strong>`;
+
+                // Handle Game Over
+                if (data.is_game_over) {
+                    guessForm.style.display = 'none'; // Hide form
+                    
+                    if (data.is_won) {
+                        feedbackArea.innerHTML = `<strong style="color: green;">🏆 YOU WON! Final Score: ${data.score}</strong>`;
+                    } else {
+                        feedbackArea.innerHTML = `<strong style="color: red;">💀 GAME OVER! The number was ${data.correct_number}</strong>`;
+                    }
+                    
+                   
+                    const tryAgainBtn = document.createElement('a');
+                    tryAgainBtn.href = "{% url 'level' %}"
+                    tryAgainBtn.className = 'try-again-btn';
+                    tryAgainBtn.textContent = 'Try Again';
+                    tryAgainBtn.style.display = 'inline-block';
+                    tryAgainBtn.style.marginTop = '1rem';
+                    tryAgainBtn.style.padding = '0.75rem 1.5rem';
+                    tryAgainBtn.style.backgroundColor = '#2563eb';
+                    tryAgainBtn.style.color = 'white';
+                    tryAgainBtn.style.borderRadius = '0.5rem';
+                    tryAgainBtn.style.textDecoration = 'none';
+                    feedbackArea.appendChild(document.createElement('br'));
+                    feedbackArea.appendChild(tryAgainBtn);
+                }
+
+                // Clear input and re-enable button
+                guessInput.value = '';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Guess';
+                guessInput.focus();
+            })
+            .catch(error => {
+                feedbackArea.innerHTML = `<strong style="color: red;">Error: ${error.message}</strong>`;
+                console.error('Fetch Error:', error);
+                
+                // Re-enable button on error
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Guess';
+            });
+        });
+    }
+</script>
+{% else %}
+<script>
+    console.log('No session available - skipping AJAX initialization');
+</script>
+{% endif %}
+    
+{% endblock script %}

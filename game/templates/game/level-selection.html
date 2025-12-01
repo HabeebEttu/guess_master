@@ -1,0 +1,82 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+<div class="page-wrapper">
+  <div class="header-section">
+    <h1 class="main-title">Choose Your Challenge</h1>
+    <p class="intro-text">
+      Select a difficulty level to begin your number guessing adventure
+    </p>
+
+    <div class="difficulty-grid">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="level" value="easy" />
+        <button
+          type="submit"
+          style="background-color: transparent; border: none; outline: none"
+        >
+          <div class="difficulty-card">
+            <div class="card-top">
+              <div class="difficulty-icon easy-icon">
+                <i class="fas fa-seedling"></i>
+              </div>
+              <div class="difficulty-name easy-text">Easy</div>
+              <div class="number-range">Numbers 0 - 99</div>
+            </div>
+            <div class="card-details">
+              <p class="level-description">Perfect for beginners</p>
+              <div class="attempts-badge easy-badge">7 Attempts</div>
+              <p class="score-info">Base Score: 1000 points</p>
+            </div>
+          </div>
+        </button>
+      </form>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="level" value="easy" />
+        <button
+          type="submit"
+          style="background-color: transparent; border: none; outline: none"
+        >
+          <div class="difficulty-card featured">
+            <div class="card-top">
+              <div class="difficulty-icon medium-icon">
+                <i class="fas fa-fire"></i>
+              </div>
+              <div class="difficulty-name medium-text">Medium</div>
+              <div class="number-range">Numbers 0 - 999</div>
+            </div>
+            <div class="card-details">
+              <p class="level-description">For experienced players</p>
+              <div class="attempts-badge medium-badge">10 Attempts</div>
+              <p class="score-info">Base Score: 1500 points</p>
+            </div>
+          </div>
+        </button>
+      </form>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="level" value="easy" />
+        <button
+          type="submit"
+          style="background-color: transparent; border: none; outline: none"
+        >
+          <div class="difficulty-card">
+            <div class="card-top">
+              <div class="difficulty-icon hard-icon">
+                <i class="fas fa-skull"></i>
+              </div>
+              <div class="difficulty-name hard-text">Hard</div>
+              <div class="number-range">Numbers 0 - 9999</div>
+            </div>
+            <div class="card-details">
+              <p class="level-description">Ultimate challenge</p>
+              <div class="attempts-badge hard-badge">13 Attempts</div>
+              <p class="score-info">Base Score: 2000 points</p>
+            </div>
+          </div>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock content %}

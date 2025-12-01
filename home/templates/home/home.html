@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+  <div class="hero-container">
+       <section class="hero-section">
+         <div class="hero">
+            <div class="hero-text">
+                <div class="hero-text-title">
+                    Master the Art of 
+                   <br> <span>Guessing Numbers</span>
+                </div>
+                <div class="hero-text-desc">
+                    Challenge your intuition and logic in the ultimate number guessing experience. Choose your difficulty, make your guesses, and climb the leaderboard!
+                </div>
+                <div class="hero-buttons">
+                    <div class="play-button">
+                        <i class="fas fa-play"></i>
+                       <a href="{% url 'level' %}"><span>Play Now</span></a> 
+                    </div>
+                    <div class="view-leaderboard">
+                        <i class="fas fa-trophy"></i>
+                        <span>View Leaderboard</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+<img src="{% static 'images/search-image.jpg' %}" alt="hero" width="600" >
+            </div>
+        </div>
+       </section>
+       <section class="features-section">
+    <div class="features-container">
+        <h1>Why Choose GuessMaster?</h1>
+        
+        <div class="features">
+            <div class="feature-card">
+                 <div class="icon"><i class="fas fa-brain"></i></div>
+                <h2>Multiple Difficulties</h2>
+                <p>Choose from Easy, Medium, or Hard modes to match your skill level and challenge yourself.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon"><i class="fas fa-trophy"></i></div>
+                <h2>Global Leaderboard</h2>
+                <p>Compete with players worldwide and see how you rank among the best number guessers.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon"><i class="fas fa-chart-line"></i></div>
+                <h2>Track Progress</h2>
+                <p>Monitor your improvement with detailed statistics and personal achievement tracking.</p>
+            </div>
+        </div>
+    </div>
+       </section>
+       <section class="cta-section">
+        <div class="cta-container">
+           
+            <div class="cta-card">
+                <div class="cta-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2>Join GuessMaster</h2>
+                <p>Create your account to save progress, compete on leaderboards, and unlock achievements.</p>
+                <button class="cta-button">Login / Register</button>
+            </div>
+
+            
+            <div class="cta-card">
+                <div class="cta-icon">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <h2>Top Players</h2>
+                <p>See who's dominating the leaderboards and get inspired to improve your own ranking.</p>
+                <button class="cta-button">View Rankings</button>
+            </div>
+        </div>
+    </section>
+    </div>
+    
+{% endblock content %}
