@@ -2,68 +2,319 @@
 {% load static %}
 {% block content %}
   
-    <div class="container">
-        <div class="leaderboard-container">
-                <div class="leaderboard-header">
-                    <h1 class="leaderboard-title">Global Leaderboard</h1>
-                    <h4 class="leaderboard-subtitle">See how you rank among the number guessers worldwide</h4>
+<div class="container">
+    <div class="leaderboard-container">
+        <div class="leaderboard-header">
+            <h1 class="leaderboard-title">Global Leaderboard</h1>
+            <h4 class="leaderboard-subtitle">See how you rank among the number guessers worldwide</h4>
+        </div>
+        
+        <div class="leaderboard">
+            <!-- Tab Navigation -->
+            <div class="leaderboard-tab-heade" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <button class="leaderboard-tab" data-period="daily">
+                    Daily
+                </button>
+                <button class="leaderboard-tab" data-period="weekly">
+                    Weekly
+                </button>
+                <button class="leaderboard-tab active" data-period="all_time">
+                    All Time
+                </button>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loading-spinner" style="display: none; text-align: center; padding: 3rem;">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem; color: #6b7280;">Loading leaderboard...</p>
+            </div>
+            
+            <!-- Leaderboard Items Container -->
+            <div id="leaderboard-items" class="items">
+                <!-- Items will be populated by JavaScript -->
+            </div>
+            
+            <!-- Current User Rank (if outside top 50) -->
+            <div id="user-rank-display" style="display: none; margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 0.75rem; border: 2px solid #fbbf24;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <div style="font-size: 1.25rem; font-weight: 700; color: #78350f; margin-bottom: 0.25rem;">
+                            Your Rank: <span id="user-rank-number"></span>
+                        </div>
+                        <p style="margin: 0; font-size: 0.875rem; color: #92400e;">
+                            <span id="user-rank-stats"></span>
+                        </p>
+                    </div>
+                    <div style="font-size: 3rem;">📈</div>
                 </div>
-                <div class="leaderboard">
-                    <div class="leaderboard-tab-header">
-                        <div class="leaderboard-tab">Daily</div>
-                        <div class="leaderboard-tab">Weekly</div>
-                        <div class="leaderboard-tab active">All Time</div>
-                    </div>
-                    <div class="items">
-                    <div class="leaderboard-item">
-                      <div class="left-item">
-                            <div class="leaderboard-id">#1</div>
-                            <div class="leaderboard-username">NU</div>
-                            <div class="leaderboard-stats"><h3 class="">Number Ninja</h3>
-                            <div class="">
-                                <span>45 games</span> •
-                                <span>42 wins</span>
-                            </div>
-                            </div>
-                        </div>
-                            <div class="leaderboard-points">
-                                <div class="point">9,850 </div><div>Points</div>
-                            </div>
-                    </div>
-                    <div class="leaderboard-item">
-                      <div class="left-item">
-                            <div class="leaderboard-id">#2</div>
-                            <div class="leaderboard-username">GU</div>
-                            <div class="leaderboard-stats"><h3 class="">Guess Genius</h3>
-                            <div class="">
-                                <span>38 games</span> •
-                                <span>35 wins</span>
-                            </div>
-                            </div>
-                        </div>
-                            <div class="leaderboard-points">
-                                <div class="point">9,720 </div><div>Points</div>
-                            </div>
-                    </div><div class="leaderboard-item"><div class="left-item">
-                            <div class="leaderboard-id">#3</div>
-                            <div class="leaderboard-username">MA</div>
-                            <div class="leaderboard-stats"><h3 class="">Math Master</h3>
-                            <div class="">
-                                <span>52 games</span> •
-                                <span>47 wins</span>
-                            </div>
-                            </div>
-                        </div>
-                            <div class="leaderboard-points">
-                                <div class="point">9,650 </div><div>Points</div>
-                            </div>
-                    </div>
-                    </div>
-                </div>
+            </div>
+            
+            <!-- Stats Summary -->
+            <div id="stats-summary" style="margin-top: 2rem; text-align: center; padding: 1rem; background: #f9fafb; border-radius: 0.5rem;">
+                <p style="margin: 0; color: #6b7280; font-size: 0.875rem;">
+                    <strong id="total-players-count">0</strong> player<span id="players-plural">s</span> on the leaderboard
+                    <span id="period-label">(All time)</span>
+                </p>
+            </div>
         </div>
     </div>
+</div>
      
 {% endblock content %}
+
 {% block script %}
-  
+<script>
+    const API_URL = "{% url 'leaderboard_api' %}";
+    let currentPeriod = 'all_time';
+    
+    // DOM Elements
+    const tabButtons = document.querySelectorAll('.leaderboard-tab');
+    const itemsContainer = document.getElementById('leaderboard-items');
+    const loadingSpinner = document.getElementById('loading-spinner');
+    const userRankDisplay = document.getElementById('user-rank-display');
+    const userRankNumber = document.getElementById('user-rank-number');
+    const userRankStats = document.getElementById('user-rank-stats');
+    const totalPlayersCount = document.getElementById('total-players-count');
+    const playersPlural = document.getElementById('players-plural');
+    const periodLabel = document.getElementById('period-label');
+    
+    // Fetch and display leaderboard data
+    async function fetchLeaderboard(period) {
+        try {
+            // Show loading state
+            loadingSpinner.style.display = 'block';
+            itemsContainer.style.opacity = '0.5';
+            
+            const response = await fetch(`${API_URL}?period=${period}`);
+            if (!response.ok) throw new Error('Failed to fetch leaderboard');
+            
+            const data = await response.json();
+            
+            // Update the leaderboard display
+            displayLeaderboard(data);
+            
+            // Hide loading state
+            loadingSpinner.style.display = 'none';
+            itemsContainer.style.opacity = '1';
+            
+        } catch (error) {
+            console.error('Error fetching leaderboard:', error);
+            itemsContainer.innerHTML = `
+                <div style="text-align: center; padding: 3rem; color: #ef4444;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+                    <p style="font-size: 1.125rem; font-weight: 600;">Error loading leaderboard</p>
+                    <p style="margin: 0.5rem 0 0 0;">Please try again later.</p>
+                </div>
+            `;
+            loadingSpinner.style.display = 'none';
+        }
+    }
+    
+    // Display leaderboard data
+    function displayLeaderboard(data) {
+        const { leaderboard, period, current_user_rank, current_user_stats, total_players, current_user_id } = data;
+        
+        // Update period label
+        const periodLabels = {
+            'daily': '(Last 24 hours)',
+            'weekly': '(Last 7 days)',
+            'all_time': '(All time)'
+        };
+        periodLabel.textContent = periodLabels[period] || '(All time)';
+        
+        // Update total players count
+        totalPlayersCount.textContent = total_players;
+        playersPlural.textContent = total_players === 1 ? '' : 's';
+        
+        // Clear existing items
+        itemsContainer.innerHTML = '';
+        
+        if (leaderboard.length === 0) {
+            // Empty state
+            itemsContainer.innerHTML = `
+                <div style="text-align: center; padding: 3rem; color: #6b7280;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎮</div>
+                    <p style="font-size: 1.125rem; margin-bottom: 0.5rem; font-weight: 600;">No players yet!</p>
+                    <p style="margin: 0;">Be the first to complete a game and top the leaderboard.</p>
+                    <a href="{% url 'level' %}" style="display: inline-block; margin-top: 1rem; padding: 0.75rem 1.5rem; background: #3b82f6; color: white; border-radius: 0.5rem; text-decoration: none;">
+                        Start Playing
+                    </a>
+                </div>
+            `;
+            userRankDisplay.style.display = 'none';
+            return;
+        }
+        
+        // Create leaderboard items
+        leaderboard.forEach((entry) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = `leaderboard-item ${entry.is_current_user ? 'current-user-highlight' : ''}`;
+            
+            // Rank badge
+            let rankBadge;
+            if (entry.rank === 1) rankBadge = '<span style="font-size: 1.5rem;">🥇</span>';
+            else if (entry.rank === 2) rankBadge = '<span style="font-size: 1.5rem;">🥈</span>';
+            else if (entry.rank === 3) rankBadge = '<span style="font-size: 1.5rem;">🥉</span>';
+            else rankBadge = `#${entry.rank}`;
+            
+            itemDiv.innerHTML = `
+                <div class="left-item">
+                    <div class="leaderboard-id">${rankBadge}</div>
+                    <div class="leaderboard-username" style="background: ${entry.color};">
+                        ${entry.initials}
+                    </div>
+                    <div class="leaderboard-stats">
+                        <h3>
+                            ${entry.display_name}
+                            ${entry.is_current_user ? '<span style="background: #fbbf24; color: #78350f; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; margin-left: 0.5rem;">YOU</span>' : ''}
+                        </h3>
+                        <div style="font-size: 0.875rem; color: #6b7280;">
+                            <span>${entry.total_games} game${entry.total_games !== 1 ? 's' : ''}</span> •
+                            <span>${entry.total_wins} win${entry.total_wins !== 1 ? 's' : ''}</span> •
+                            <span>${entry.win_rate}% win rate</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaderboard-points">
+                    <div class="point">${entry.total_score.toLocaleString()}</div>
+                    <div>Points</div>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(itemDiv);
+            
+            // Animate entry
+            setTimeout(() => {
+                itemDiv.style.opacity = '0';
+                itemDiv.style.transform = 'translateY(20px)';
+                requestAnimationFrame(() => {
+                    itemDiv.style.transition = 'all 0.3s ease';
+                    itemDiv.style.opacity = '1';
+                    itemDiv.style.transform = 'translateY(0)';
+                });
+            }, entry.rank * 30);
+        });
+        
+        // Handle current user rank display
+        if (current_user_rank && current_user_rank > 50) {
+            userRankNumber.textContent = `#${current_user_rank}`;
+            if (current_user_stats) {
+                userRankStats.textContent = `${current_user_stats.total_games} games • ${current_user_stats.total_wins} wins • ${current_user_stats.total_score.toLocaleString()} points`;
+            }
+            userRankDisplay.style.display = 'block';
+        } else {
+            userRankDisplay.style.display = 'none';
+        }
+        
+        // Scroll to current user if in top 50
+        setTimeout(() => {
+            const currentUserItem = document.querySelector('.current-user-highlight');
+            if (currentUserItem) {
+                currentUserItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 500);
+    }
+    
+    // Tab click handlers
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const period = button.dataset.period;
+            
+            // Update active tab
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            // Fetch new data
+            currentPeriod = period;
+            fetchLeaderboard(period);
+        });
+    });
+    
+    // Initial load
+    fetchLeaderboard(currentPeriod);
+    
+    // Optional: Auto-refresh every 30 seconds
+    setInterval(() => {
+        fetchLeaderboard(currentPeriod);
+    }, 120000);
+</script>
+
+<style>
+    .leaderboard-tab-header {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .leaderboard-tab {
+        border: none;
+        background: #f3f4f6;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1f2937;
+        width: 100%;
+    }
+    
+    .leaderboard-tab:hover:not(.active) {
+        background-color: #e5e7eb;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .leaderboard-tab.active {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+    
+    .leaderboard-item {
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .current-user-highlight {
+        background: linear-gradient(to right, #fef3c7, transparent);
+        border-left: 4px solid #f59e0b;
+        animation: pulse 2s ease-in-out;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+    
+    .spinner {
+        border: 4px solid #f3f4f6;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .leaderboard-tab-header {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+        
+        .leaderboard-tab {
+            padding: 0.75rem;
+            font-size: 0.875rem;
+        }
+    }
+</style>
 {% endblock script %}

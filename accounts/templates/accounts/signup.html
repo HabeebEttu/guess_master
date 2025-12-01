@@ -1,4 +1,122 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
-  
+    <div class="login-container">
+        <div class="login-form-container">
+            <form class="login-form" method="POST">
+                {% csrf_token %}
+                {% include 'includes/messages.html' %}
+                
+                <div class="login-form-title">
+                    <h1 class="title">Welcome to Guess Master</h1>
+                    <h4 class="sub-title">Join thousands of players worldwide</h4>
+                </div>
+                
+                <div class="auth-choice-container">
+                    <div class="auth-choice">
+                        <div class="login-choice">Login</div>
+                        <div class="signup-choice active">Register</div>
+                    </div>
+                </div>
+                
+                <div class="form-fields">
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="first_name">First Name</label>
+                            <input
+                                type="text"
+                                name="first_name"
+                                id="first_name"
+                                class="form-input"
+                                placeholder="Enter your first name"
+                                required
+                            />
+                        </div>
+                        <div class="form-field">
+                            <label for="last_name">Last Name</label>
+                            <input
+                                type="text"
+                                name="last_name"
+                                id="last_name"
+                                class="form-input"
+                                placeholder="Enter your last name"
+                                required
+                            />
+                        </div>
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="username">Username</label>
+                        <input
+                            type="text"
+                            name="username"
+                            id="username"
+                            class="form-input"
+                            placeholder="Choose a username"
+                            required
+                        />
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="email">Email</label>
+                        <input
+                            type="email"
+                            name="email"
+                            id="email"
+                            class="form-input"
+                            placeholder="Enter your email"
+                            required
+                        />
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            name="password"
+                            id="password"
+                            class="form-input"
+                            placeholder="Create a password"
+                            required
+                        />
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            id="confirm_password"
+                            class="form-input"
+                            placeholder="Confirm your password"
+                            required
+                        />
+                    </div>
+                </div>
+                
+                <div class="terms-row">
+                    <div class="terms-conditions">
+                        <input type="checkbox" name="terms" id="terms" required />
+                        <label for="terms">
+                            I accept the <a href="">Terms and Conditions</a>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="submit-btn">
+                    <button type="submit">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </div>
+                
+                <div style="text-align: center; margin-top: 1rem; font-size: 0.9rem; color: #6b7280;">
+                    Already have an account? 
+                    <a href="{% url 'login' %}" style="color: #2563eb; font-weight: 600; text-decoration: none;">
+                        Sign In
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
 {% endblock content %}

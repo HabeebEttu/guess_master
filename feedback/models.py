@@ -23,10 +23,13 @@ class Feedback(models.Model):
     def __str__(self):
         return f"{self.name} - {self.category}"
 
-class ContactInfo(models.Model):
+class Contact(models.Model):
+    first_name = models.CharField(max_length=20)
+    last_name = models.CharField(max_length=20)
     email = models.EmailField()
-    phone = models.CharField(max_length=20)
-    address = models.TextField()
+    subject =  models.CharField(max_length=50)
+    message = models.TextField()
+    
     
     def __str__(self):
         return self.email

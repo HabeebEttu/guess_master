@@ -960,7 +960,7 @@ i.fa-paper-plane {
             border: none;
             text-decoration: none;
         }
-
+        
         .cta-card:nth-child(1) .cta-button {
             background-color: #22c55e;
             color: white;
@@ -2317,3 +2317,15 @@ i.fa-paper-plane {
             color: #6b7280;
             margin-top: 0.5rem;
         }
+          .messages {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 420px;
+    }
+
+   

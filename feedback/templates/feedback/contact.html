@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+   <section class="contact-section">
+        <div class="contact-header">
+            <h1>Contact Us</h1>
+            <p>We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+        </div>
+
+        <div class="contact-container">
+            <div class="contact-form">
+                <h2 class="form-section-title">Send us a Message</h2>
+                <p class="form-section-subtitle">Fill out the form below and we'll get back to you in 2 hours</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {% include 'includes/messages.html' %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="f_name">First Name</label>
+                            <input type="text" placeholder="John" required name="f_name">
+                        </div>
+                        <div class="form-group">
+                            <label for="l_name">Last Name</label>
+                            <input type="text" placeholder="Doe" required name="l_name">
+                        </div>
+                    </div>
+
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" placeholder="john@example.com" required name="email">
+                        </div>
+                    </div>
+
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <input type="text" placeholder="How can we help you?" required name="subject">
+                        </div>
+                    </div>
+
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea placeholder="Tell us more about your inquiry..." required name="message"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+            <div class="contact-right">
+              
+                <div class="contact-info-card">
+                    <h2 class="contact-info-title">Get in Touch</h2>
+                    <p class="info-subtitle">Here are the different ways you can reach us</p>
+
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="info-content">
+                            <h3>Email</h3>
+                            <p>support@guessmaster.com<br>We'll respond within 24 hours</p>
+                        </div>
+                    </div>
+
+                   
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="info-content">
+                            <h3>Phone</h3>
+                            <p>+1 (555) 123-4567<br>Mon-Fri, 9am-6pm EST</p>
+                        </div>
+                    </div>
+
+                 
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="info-content">
+                            <h3>Address</h3>
+                            <p>123 Game Street<br>Tech City, TC 12345<br>United States</p>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="faq-card">
+                    <h2 class="faq-title">Frequently Asked Questions</h2>
+
+                    <div class="faq-item">
+                        <div class="faq-question">How do I create an account?</div>
+                        <div class="faq-answer">Click on "Login / Register" on the home page and follow the instructions sets on your email.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">How is the scoring system calculated?</div>
+                        <div class="faq-answer">You earn points based on difficulty. Each correct guess leads to more points.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Can I play without creating an account?</div>
+                        <div class="faq-answer">No you'll need to create an account to save your progress or appear on leaderboards.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

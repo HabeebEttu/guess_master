@@ -8,6 +8,7 @@ import json
 from django.utils import timezone
 from django.http import JsonResponse
 from datetime import datetime,timedelta
+from django.db.models import Sum,Count,Avg,Q
 
 
 @login_required()
@@ -144,12 +145,120 @@ def process_game(request, session_id):
 
 @login_required
 def leaderboard_view(request):
+    return render(request, 'game/leaderboard.html')
+
+
+@login_required
+def leaderboard_data_api(request):
+    """API endpoint that returns leaderboard data as JSON"""
+    
     period = request.GET.get('period', 'all_time')
     now = timezone.now()
     if period == 'daily':
         start_date = now - timedelta(days=1)
     elif period == 'weekly':
         start_date = now - timedelta(days=7)
-    else:  
+    else:
         start_date = None
-    queryset = GameSession.objects.filter(is_won=True)
+    
+    queryset = GameSession.objects.filter(is_won=True, completed_at__isnull=False)
+    
+    if start_date:
+        queryset = queryset.filter(completed_at__gte=start_date)
+    
+    leaderboard_data = (
+        queryset
+        .values('user__id', 'user__username', 'user__first_name', 'user__last_name')
+        .annotate(
+            total_score=Sum('score'),
+            total_games=Count('id'),
+            total_wins=Count('id', filter=Q(is_won=True)),
+            avg_score=Avg('score')
+        )
+        .order_by('-total_score', '-total_wins', 'user__username')[:10] 
+    )
+    
+    # Color palette for avatars
+    colors = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#6366f1', '#ef4444', '#14b8a6']
+    
+    leaderboard = []
+    for rank, entry in enumerate(leaderboard_data, start=1):
+        # Get user info
+        username = entry['user__username']
+        first_name = entry['user__first_name'] or ''
+        last_name = entry['user__last_name'] or ''
+        
+        # Generate display name and initials
+        if first_name and last_name:
+            initials = f"{first_name[0]}{last_name[0]}".upper()
+            display_name = f"{first_name} {last_name}"
+        elif first_name:
+            initials = first_name[:2].upper()
+            display_name = first_name
+        else:
+            initials = username[:2].upper()
+            display_name = username
+        
+        win_rate = (entry['total_wins'] / entry['total_games'] * 100) if entry['total_games'] > 0 else 0
+        
+        # Assign color based on rank
+        color = colors[(rank - 1) % len(colors)]
+        
+        leaderboard.append({
+            'rank': rank,
+            'user_id': entry['user__id'],
+            'username': username,
+            'display_name': display_name,
+            'initials': initials,
+            'total_score': entry['total_score'],
+            'total_games': entry['total_games'],
+            'total_wins': entry['total_wins'],
+            'avg_score': round(entry['avg_score'], 1) if entry['avg_score'] else 0,
+            'win_rate': round(win_rate, 1),
+            'color': color,
+            'is_current_user': entry['user__id'] == request.user.id
+        })
+    
+    # Get current user's rank if not in top 50
+    current_user_rank = None
+    current_user_stats = None
+    
+    if request.user.is_authenticated:
+        current_user_in_top = any(entry['is_current_user'] for entry in leaderboard)
+        
+        if not current_user_in_top:
+            user_queryset = queryset.filter(user=request.user)
+            user_stats = user_queryset.aggregate(
+                total_score=Sum('score'),
+                total_games=Count('id'),
+                total_wins=Count('id', filter=Q(is_won=True))
+            )
+            
+            user_score = user_stats['total_score'] or 0
+            
+            if user_score > 0:
+                higher_scores = (
+                    queryset
+                    .values('user__id')
+                    .annotate(total_score=Sum('score'))
+                    .filter(total_score__gt=user_score)
+                    .count()
+                )
+                
+                current_user_rank = higher_scores + 1
+                current_user_stats = {
+                    'total_score': user_score,
+                    'total_games': user_stats['total_games'],
+                    'total_wins': user_stats['total_wins']
+                }
+    
+    response_data = {
+        'leaderboard': leaderboard,
+        'period': period,
+        'current_user_rank': current_user_rank,
+        'current_user_stats': current_user_stats,
+        'total_players': len(leaderboard),
+        'current_user_id': request.user.id
+    }
+    
+    return JsonResponse(response_data)

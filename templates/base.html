@@ -1,7 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" style="overflow-x: hidden;">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -41,6 +41,10 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
+    {% block styles %}
+      
+    {% endblock styles %}
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}" />
   </head>
   <body>
     <nav class="navbar-container">
@@ -48,8 +52,8 @@
         <div class="logo">
           <div class="logo-background">
             <i class="fas fa-dice dice-icon"></i>
-          </div>
-          <h1>Guess Master</h1>
+          </div><a href="{% url 'home' %}" style="color: black; text-decoration: none;">
+          <h1>Guess Master</h1></a>
         </div>
         <div class="login-button">
           {% if user.is_authenticated %}
@@ -132,7 +136,7 @@
       </div>
     </footer>
     {% block script %}
-      
+      <script src="{% static 'js/messages.js' %}"></script>
     {% endblock script %}
   </body>
 </html>

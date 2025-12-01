@@ -15,11 +15,11 @@
                 <div class="hero-buttons">
                     <div class="play-button">
                         <i class="fas fa-play"></i>
-                       <a href="{% url 'level' %}"><span>Play Now</span></a> 
+                       <a href="{% url 'level' %}" style="color: white; text-decoration: none;"><span>Play Now</span></a> 
                     </div>
                     <div class="view-leaderboard">
                         <i class="fas fa-trophy"></i>
-                        <span>View Leaderboard</span>
+                        <a href="{% url 'leaderboard' %}" style="color: #2563eb; text-decoration: none;"><span>View Leaderboard</span></a>
                     </div>
                 </div>
             </div>
@@ -62,7 +62,7 @@
                 </div>
                 <h2>Join GuessMaster</h2>
                 <p>Create your account to save progress, compete on leaderboards, and unlock achievements.</p>
-                <button class="cta-button">Login / Register</button>
+                <button class="cta-button"><a href="{% url 'login' %}" style=" color: white; text-decoration: none;"> Login / Register</a></button>
             </div>
 
             
@@ -72,7 +72,7 @@
                 </div>
                 <h2>Top Players</h2>
                 <p>See who's dominating the leaderboards and get inspired to improve your own ranking.</p>
-                <button class="cta-button">View Rankings</button>
+                <button class="cta-button"><a href="{% url 'leaderboard' %}" style="color: #f57f17; text-decoration: none;">View Rankings</a> </button>
             </div>
         </div>
     </section>
