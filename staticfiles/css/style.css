@@ -4,66 +4,6 @@
   box-sizing: border-box;
   font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
 }
-.navbar-container {
-  padding: 1rem;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  background-color: white;
-  border-bottom: 0.3px solid rgb(236, 235, 235);
-  box-shadow: 0 0 5px silver;
-  position: fixed;
-  width: 100vw;
-  z-index: 10000;
-}
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding-left: 3rem;
-  padding-right: 3rem;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-}
-.dice-icon {
-  font-size: 20px;
-  color: white;
-}
-.logo-background {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background-color: #2563eb;
-}
-.logo h1 {
-  color: #111827;
-  font-weight: 700;
-  font-size: 24px;
-}
-.login-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding-top: 8px;
-  padding-right: 16px;
-  padding-left: 16px;
-  padding-bottom: 8px;
-  cursor: pointer;
-  height: 36px;
-  color: white;
-  background-color: #2563eb;
-  white-space: nowrap;
-  border-radius: 4px;
-}
 
 /* Circular Avatar Component */
 .avatar-circular {

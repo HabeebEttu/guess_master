@@ -1,0 +1,78 @@
+/* Styles for edit profile page */
+
+.profile-edit-container {
+  max-width: 980px;
+  margin: 24px auto;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(20,24,28,0.06);
+}
+.profile-edit-header {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-bottom: 24px;
+}
+.profile-avatar-preview {
+  width:120px;
+  height:120px;
+  border-radius: 8px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f4f6f8;
+  border:2px solid #e6e9ee;
+  flex-shrink:0;
+}
+.profile-avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-edit-form .form-group{margin-bottom:18px}
+.profile-edit-form label{font-weight:600;margin-bottom:8px;display:block;color:#111827;font-size:14px}
+.profile-edit-form .form-control {
+  width:100%;
+  padding:10px 12px;
+  border:1px solid #d1d5db;
+  border-radius:6px;
+  font-size:14px;
+  color:#111827;
+  background:#ffffff;
+  transition:border-color 0.2s, box-shadow 0.2s;
+  box-sizing:border-box;
+}
+.profile-edit-form .form-control:focus {
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 3px rgba(59,130,246,0.1);
+}
+.profile-edit-form .form-control::placeholder {
+  color:#9ca3af;
+}
+.profile-edit-form input[type="file"] {
+  display:block;
+  padding:10px;
+  border:1px dashed #d1d5db;
+  border-radius:6px;
+  width:100%;
+  background:#fafbfc;
+  cursor:pointer;
+  font-size:13px;
+  color:#6b7280;
+  box-sizing:border-box;
+}
+.profile-edit-form input[type="file"]:hover {
+  border-color:#3b82f6;
+  background:#f0f7ff;
+}
+.profile-edit-actions{margin-top:24px;display:flex;gap:10px}
+.btn-primary,.btn-secondary{padding:10px 20px;border-radius:6px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all 0.2s}
+.btn-primary{background:#3b82f6;color:#ffffff;text-decoration:none;display:inline-block}
+.btn-primary:hover{background:#2563eb;transform:translateY(-1px);box-shadow:0 4px 12px rgba(59,130,246,0.3)}
+.btn-secondary{background:#f3f4f6;border:1px solid #d1d5db;color:#111827;text-decoration:none;display:inline-block}
+.btn-secondary:hover{background:#e5e7eb}
+
+@media (max-width:768px){
+  .profile-edit-container{padding:14px}
+  .profile-edit-header{flex-direction:column;align-items:flex-start}
+  .profile-avatar-preview{width:100px;height:100px}
+}

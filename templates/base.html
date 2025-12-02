@@ -51,36 +51,7 @@
   </head>
   <body>
     {% block navbar %}
-    <nav class="navbar-container">
-      <div class="navbar">
-        <div class="logo">
-          <div class="logo-background">
-            <i class="fas fa-dice dice-icon"></i>
-          </div><a href="{% url 'home' %}" style="color: black; text-decoration: none;">
-          <h1>Guess Master</h1></a>
-        </div>
-        <div class="" style="display: flex; align-items: center; gap: 7px; ">
-          <div class="" style="scale: 70%;">
-            {% if user.is_authenticated %}
-            <a href="{% url 'user_profile' %}">
-              {% include 'includes/avatar.html' with user_profile=profile %}</a>
-            {% endif %}
-        </div>
-        <div class="login-button">
-          {% if user.is_authenticated %}
-            <a href="{% url 'logout' %}" style="color: white; text-decoration: none;">
-          <i class="fas fa-user user-icon"></i>
-          <span class="login-text">Logout</span></a>
-          {% else %}
-          <a href="{% url 'login' %}" style="color: white; text-decoration: none;">
-          <i class="fas fa-user user-icon"></i>
-          <span class="login-text">Login</span></a>
-          {% endif %}
-          
-        </div>
-        </div>
-      </div>
-    </nav>
+   {% include "includes/navbar.html" %}
     {% endblock navbar %}
     {% block content %}
       

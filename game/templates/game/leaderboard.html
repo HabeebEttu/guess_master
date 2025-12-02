@@ -103,11 +103,9 @@
         }
     }
     
-    // Display leaderboard data
     function displayLeaderboard(data) {
         const { leaderboard, period, current_user_rank, current_user_stats, total_players, current_user_id } = data;
         
-        // Update period label
         const periodLabels = {
             'daily': '(Last 24 hours)',
             'weekly': '(Last 7 days)',

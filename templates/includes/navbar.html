@@ -1,0 +1,239 @@
+<nav class="navbar-container">
+    <div class="navbar">
+        <div class="logo">
+            <div class="logo-background">
+                <i class="fas fa-dice dice-icon"></i>
+            </div>
+            <a href="{% url 'home' %}" style="color: black; text-decoration: none;">
+                <h1 class="logo-text">Guess Master</h1>
+            </a>
+        </div>
+        <div class="nav-right">
+            <div class="avatar-wrapper">
+                {% if user.is_authenticated %}
+                <a href="{% url 'user_profile' %}">
+                    {% include 'includes/avatar.html' with user_profile=user.userprofile %}
+                </a>
+                {% endif %}
+            </div>
+            <div class="login-button">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" style="color: white; text-decoration: none;">
+                        <i class="fas fa-user user-icon"></i>
+                        <span class="login-text">Logout</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" style="color: white; text-decoration: none;">
+                        <i class="fas fa-user user-icon"></i>
+                        <span class="login-text">Login</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .navbar-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .logo-background {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border-radius: 0.5rem;
+        flex-shrink: 0;
+    }
+
+    .dice-icon {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .logo-text {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .avatar-wrapper {
+        transform: scale(0.7);
+        transform-origin: center;
+    }
+
+    .login-button {
+        display: flex;
+        align-items: center;
+    }
+
+    .login-button a {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        background: linear-gradient(135deg, #3b82f6, #2563eb); 
+        border-radius: 0.75rem;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .login-button a:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    .user-icon {
+        font-size: 1rem;
+    }
+
+    .login-text {
+        font-size: 0.9375rem;
+        font-weight: 600;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 768px) {
+        .navbar {
+            padding: 0.875rem 1rem;
+        }
+
+        .logo-background {
+            width: 40px;
+            height: 40px;
+        }
+
+        .dice-icon {
+            font-size: 1.25rem;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+        }
+
+        .nav-right {
+            gap: 0.375rem;
+        }
+
+        .avatar-wrapper {
+            transform: scale(0.65);
+        }
+
+        .login-button a {
+            padding: 0.5rem 1rem;
+        }
+
+        .login-text {
+            font-size: 0.875rem;
+        }
+
+        .user-icon {
+            font-size: 0.9375rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .navbar {
+            padding: 0.75rem 0.75rem;
+        }
+
+        .logo {
+            gap: 0.5rem;
+        }
+
+        .logo-background {
+            width: 35px;
+            height: 35px;
+        }
+
+        .dice-icon {
+            font-size: 1.125rem;
+        }
+
+        .logo-text {
+            font-size: 1.125rem;
+        }
+
+        .nav-right {
+            gap: 0.25rem;
+        }
+
+        .avatar-wrapper {
+            transform: scale(0.6);
+        }
+
+        .login-button a {
+            padding: 0.5rem 0.875rem;
+        }
+
+        .login-text {
+            display: none;
+        }
+
+        .user-icon {
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .navbar {
+            padding: 0.625rem 0.5rem;
+        }
+
+        .logo {
+            gap: 0.375rem;
+        }
+
+        .logo-background {
+            width: 32px;
+            height: 32px;
+        }
+
+        .dice-icon {
+            font-size: 1rem;
+        }
+
+        .logo-text {
+            font-size: 1rem;
+        }
+
+        .avatar-wrapper {
+            transform: scale(0.55);
+        }
+
+        .login-button a {
+            padding: 0.5rem 0.75rem;
+        }
+    }
+</style>
