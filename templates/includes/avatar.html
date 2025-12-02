@@ -1,0 +1,8 @@
+
+{% if user_profile.avatar %}
+  <div class="avatar-circular" style="background-image: url('{{ user_profile.avatar.url }}');" title="{{ user_profile.user.username }}"></div>
+{% else %}
+  <div class="avatar-circular avatar-placeholder">
+    <span>{{ user_profile.user.first_name|first|upper }}{{ user_profile.user.last_name|first|upper }}</span>
+  </div>
+{% endif %}

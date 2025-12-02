@@ -42,21 +42,35 @@ class GameAttempt(models.Model):
         return f"{self.session.user.username} - Guess: {self.guess}"
 
 class Achievement(models.Model):
+    ACHIEVEMENT_TYPES = [
+        ('win', 'Win'),
+        ('streak', 'Streak'),
+        ('difficulty', 'Difficulty'),
+        ('score', 'Score'),
+        ('special', 'Special'),
+    ]
+    
     name = models.CharField(max_length=100)
     description = models.TextField()
-    icon = models.CharField(max_length=50) 
+    icon = models.CharField(max_length=50)  # FontAwesome icon class
     requirement = models.CharField(max_length=100)
+    achievement_type = models.CharField(max_length=20, choices=ACHIEVEMENT_TYPES, default='special')
+    threshold = models.IntegerField(default=0)  # e.g., number of wins needed
     
     def __str__(self):
         return self.name
+    
+    class Meta:
+        ordering = ['name']
 
 class UserAchievement(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='achievements')
     achievement = models.ForeignKey(Achievement, on_delete=models.CASCADE)
     earned_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
         unique_together = ['user', 'achievement']
+        ordering = ['-earned_at']
     
     def __str__(self):
         return f"{self.user.username} - {self.achievement.name}"

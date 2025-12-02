@@ -1,8 +1,12 @@
-from django.shortcuts import render, resolve_url,redirect
+from django.shortcuts import render, resolve_url,redirect,get_object_or_404
 from django.contrib.auth import authenticate,login,logout
 from django.contrib import messages
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
+from .models import UserProfile
+from django.db.models import Max
+from .forms import UserProfileForm, UserForm
 # Create your views here.
 
 def login_view(request):
@@ -52,8 +56,12 @@ def register(request):
                 first_name=first_name,
                 last_name=last_name
             )
+            
             user.save()
-
+            profile = UserProfile.objects.create(
+                user = user,
+            )
+            profile.save()
             login(request, user,backend='django.contrib.auth.backends.ModelBackend')
             messages.success(request, 'Account created successfully! Welcome to Guess Master!')
             return redirect('home')
@@ -69,3 +77,57 @@ def register(request):
 def logout_view(request):
     logout(request)
     return redirect('login')
+
+def profile_view(request):
+    user = request.user
+    profile = get_object_or_404(UserProfile,user = user)
+    # Compute best scores by difficulty
+    from game.models import GameSession
+    from game.achievements import get_user_achievements
+
+    def best_score_for(difficulty):
+        best = GameSession.objects.filter(user=user, is_won=True, difficulty=difficulty).aggregate(best_score=Max('score'))
+        return best['best_score'] or 0
+
+    best_by_difficulty = {
+        'easy': best_score_for('easy'),
+        'medium': best_score_for('medium'),
+        'hard': best_score_for('hard'),
+    }
+
+    recent_achievements = list(get_user_achievements(user)[:3])
+
+    context_dict={
+        'user':user,
+        'profile':profile,
+        'best_by_difficulty': best_by_difficulty,
+        'recent_achievements': recent_achievements,
+    }
+    return render(request,'accounts/user_profile.html',context_dict)
+
+
+@login_required
+def edit_profile(request):
+    user = request.user
+    profile = get_object_or_404(UserProfile, user=user)
+
+    if request.method == 'POST':
+        user_form = UserForm(request.POST, instance=user)
+        profile_form = UserProfileForm(request.POST, request.FILES, instance=profile)
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
+            messages.success(request, 'Profile updated successfully.')
+            return redirect('user_profile')
+        else:
+            messages.error(request, 'Please correct the errors below.')
+    else:
+        user_form = UserForm(instance=user)
+        profile_form = UserProfileForm(instance=profile)
+
+    context = {
+        'user_form': user_form,
+        'profile_form': profile_form,
+        'profile': profile,
+    }
+    return render(request, 'accounts/edit_profile.html', context)

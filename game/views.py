@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .game_logic import generate_random_target_value, get_difficulty_range, check_guess, calculate_score
-from .models import GameSession, GameAttempt
+from .models import GameSession, GameAttempt, Achievement
+from .achievements import check_and_award_achievements, get_user_achievements, get_achievement_progress
 import random
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
@@ -8,8 +9,8 @@ import json
 from django.utils import timezone
 from django.http import JsonResponse
 from datetime import datetime,timedelta
-from django.db.models import Sum,Count,Avg,Q
-
+from django.db.models import Sum,Count,Avg,Q,Max
+from accounts.models import UserProfile
 
 @login_required()
 def level_selection_view(request):
@@ -33,6 +34,7 @@ def level_selection_view(request):
             target_number=target,
             max_attempts=max_attempts,
         )
+        
         
         return redirect('game_play', session_id=session.id)
     
@@ -78,6 +80,50 @@ def game_view(request, session_id):
     
     return render(request, 'game/game-play.html', context)
 
+def update_profile_stats(user):
+    """
+    Update user profile statistics including streak tracking
+    Call this after completing a game
+    """
+    profile, created = UserProfile.objects.get_or_create(user=user)
+    
+    completed_games = GameSession.objects.filter(
+        user=user,
+        completed_at__isnull=False
+    )
+    
+    profile.total_games = completed_games.count()
+    profile.total_wins = completed_games.filter(is_won=True).count()
+    profile.total_points = completed_games.aggregate(
+        total=Sum('score')
+    )['total'] or 0
+    profile.best_score = completed_games.aggregate(
+        best=Max('score')
+    )['best'] or 0
+    profile.updated_at = datetime.now()
+    
+    # Update streak
+    last_game = completed_games.order_by('-completed_at').first()
+    if last_game:
+        if last_game.is_won:
+            # Game was won - increment streak
+            if profile.last_game_won:
+                profile.current_streak += 1
+            else:
+                profile.current_streak = 1
+            profile.last_game_won = True
+            
+            # Update best streak if current exceeds it
+            if profile.current_streak > profile.best_streak:
+                profile.best_streak = profile.current_streak
+        else:
+            # Game was lost - reset streak
+            profile.last_game_won = False
+            profile.current_streak = 0
+    
+    profile.save()
+    return profile
+
 
 @login_required
 @require_POST
@@ -107,7 +153,7 @@ def process_game(request, session_id):
     if hint == 'correct':
         session.is_won = True
         session.completed_at = timezone.now()
-        session.score = calculate_score(session.attempts, session.max_attempts, is_won=True)
+        session.score = calculate_score(session.attempts, session.max_attempts, session.difficulty, is_won=True)
         is_game_over = True
     
     
@@ -118,10 +164,16 @@ def process_game(request, session_id):
         is_game_over = True
     
     else:
-        session.score = calculate_score(session.attempts, session.max_attempts, is_won=False)
+        session.score = calculate_score(session.attempts, session.max_attempts, session.difficulty, is_won=False)
     
     session.save()
-    
+    if is_game_over:
+        update_profile_stats(request.user)
+        # Check and award achievements
+        newly_awarded = check_and_award_achievements(request.user)
+        if newly_awarded:
+            response_data['newly_awarded_achievements'] = newly_awarded
+
     GameAttempt.objects.create(
         session=session,
         guess=guess_value,
@@ -161,7 +213,7 @@ def leaderboard_data_api(request):
     else:
         start_date = None
     
-    queryset = GameSession.objects.filter(is_won=True, completed_at__isnull=False)
+    queryset = GameSession.objects.filter( completed_at__isnull=False)
     
     if start_date:
         queryset = queryset.filter(completed_at__gte=start_date)
@@ -214,12 +266,12 @@ def leaderboard_data_api(request):
             'total_games': entry['total_games'],
             'total_wins': entry['total_wins'],
             'avg_score': round(entry['avg_score'], 1) if entry['avg_score'] else 0,
-            'win_rate': round(win_rate, 1),
+            'win_rate': round(win_rate,1),
             'color': color,
             'is_current_user': entry['user__id'] == request.user.id
         })
     
-    # Get current user's rank if not in top 50
+
     current_user_rank = None
     current_user_stats = None
     
@@ -262,3 +314,33 @@ def leaderboard_data_api(request):
     }
     
     return JsonResponse(response_data)
+
+@login_required
+def achievements_view(request):
+    """Display user achievements and progress"""
+    earned_achievements = get_user_achievements(request.user)
+    progress = get_achievement_progress(request.user)
+    
+    # Get all achievements for comparison
+    all_achievements = Achievement.objects.all().order_by('achievement_type', 'name')
+    earned_ids = set(ua.achievement_id for ua in earned_achievements)
+    
+    achievements_data = []
+    for achievement in all_achievements:
+        is_earned = achievement.id in earned_ids
+        earned_obj = next((ua for ua in earned_achievements if ua.achievement_id == achievement.id), None)
+        
+        achievements_data.append({
+            'achievement': achievement,
+            'is_earned': is_earned,
+            'earned_at': earned_obj.earned_at if earned_obj else None,
+        })
+    
+    context = {
+        'achievements': achievements_data,
+        'progress': progress,
+        'total_achievements': len(all_achievements),
+        'earned_count': len(earned_achievements),
+    }
+    
+    return render(request, 'game/achievements.html', context)

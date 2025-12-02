@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import GameSession, GameAttempt
+from .models import GameSession, GameAttempt, Achievement, UserAchievement
 
 @admin.register(GameSession)
 class GameSessionAdmin(admin.ModelAdmin):
@@ -111,4 +111,53 @@ class GameAttemptAdmin(admin.ModelAdmin):
     
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(Achievement)
+class AchievementAdmin(admin.ModelAdmin):
+    list_display = [
+        'name',
+        'achievement_type',
+        'requirement',
+        'threshold',
+        'icon'
+    ]
+    
+    list_filter = ['achievement_type']
+    search_fields = ['name', 'requirement']
+    readonly_fields = ['requirement']
+
+
+@admin.register(UserAchievement)
+class UserAchievementAdmin(admin.ModelAdmin):
+    list_display = [
+        'id',
+        'user',
+        'achievement',
+        'earned_at'
+    ]
+    
+    list_filter = [
+        'earned_at',
+        'achievement__achievement_type'
+    ]
+    
+    search_fields = [
+        'user__username',
+        'achievement__name'
+    ]
+    
+    readonly_fields = [
+        'user',
+        'achievement',
+        'earned_at'
+    ]
+    
+    ordering = ['-earned_at']
+    
+    def has_add_permission(self, request):
+        return False
+    
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
 

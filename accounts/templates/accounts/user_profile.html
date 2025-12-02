@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+ <main style="padding-top: 120px;">
+        <div class="content-container">
+            <div class="grid">
+                <div class="col-span-1">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="profile-avatar">
+                                {% include 'includes/avatar.html' with user_profile=profile %}
+                            </span>
+                            <div class="profile-name">{{user.username}}</div>
+                            <div class="profile-email">{{user.email}}</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="button-group">
+                                <a href="{% url 'edit_profile' %}" class="button" style="color: black; text-decoration: none;">
+                                    <i class="fas fa-edit"></i>
+                                    Edit Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-2 space-y-6">
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-chart-bar text-blue-600"></i>
+                            Game Statistics
+                        </div>
+                        <div class="card-content">
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value text-blue-600">{{profile.total_games}}</div>
+                                    <div class="stat-label">Games Played</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value text-green-600">{{profile.total_wins}}</div>
+                                    <div class="stat-label">Total Wins</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value text-purple-600">{{profile.win_rate}}%</div>
+                                    <div class="stat-label">Win Rate</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value text-orange-600">{{ profile.current_streak }}</div>
+                                    <div class="stat-label">Current Streak</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value text-yellow-600">{{ profile.best_streak }}</div>
+                                    <div class="stat-label">Best Streak</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-subtitle">
+                            <i class="fas fa-trophy text-yellow-600"></i>
+                            Best Scores by Difficulty
+                        </div>
+                        <div class="card-content">
+                            <div class="space-y-4">
+                                <div class="difficulty-card easy">
+                                    <div class="difficulty-info">
+                                        <div class="difficulty-icon easy">
+                                            <i class="fas fa-seedling text-green-600"></i>
+                                        </div>
+                                        <span class="difficulty-name">Easy Mode</span>
+                                    </div>
+                                    <div class="score-section">
+                                        <div class="score-value text-green-600">{{ best_by_difficulty.easy }}</div>
+                                        <div class="score-label">points</div>
+                                    </div>
+                                </div>
+                                <div class="difficulty-card medium">
+                                    <div class="difficulty-info">
+                                        <div class="difficulty-icon medium">
+                                            <i class="fas fa-fire text-blue-600"></i>
+                                        </div>
+                                        <span class="difficulty-name">Medium Mode</span>
+                                    </div>
+                                    <div class="score-section">
+                                        <div class="score-value text-blue-600">{{ best_by_difficulty.medium }}</div>
+                                        <div class="score-label">points</div>
+                                    </div>
+                                </div>
+                                <div class="difficulty-card hard">
+                                    <div class="difficulty-info">
+                                        <div class="difficulty-icon hard">
+                                            <i class="fas fa-skull text-red-600"></i>
+                                        </div>
+                                        <span class="difficulty-name">Hard Mode</span>
+                                    </div>
+                                    <div class="score-section">
+                                        <div class="score-value text-red-600">{{ best_by_difficulty.hard }}</div>
+                                        <div class="score-label">points</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-subtitle">
+                            <i class="fas fa-medal text-purple-600"></i>
+                            Recent Achievements
+                        </div>
+                        <div class="card-content">
+                            <div class="space-y-3">
+                                {% if recent_achievements %}
+                                    {% for ua in recent_achievements %}
+                                    <div class="achievement-item">
+                                        <i class="{{ ua.achievement.icon }} text-yellow-500 achievement-icon"></i>
+                                        <div>
+                                            <div class="achievement-title">{{ ua.achievement.name }}</div>
+                                            <div class="achievement-description">{{ ua.achievement.description }}</div>
+                                            <div class="achievement-earned-date">Earned {{ ua.earned_at|date:"M d, Y" }}</div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="muted">No achievements yet — play some games to earn badges!</div>
+                                {% endif %}
+                                <div style="margin-top:12px;">
+                                    <a href="{% url 'achievements' %}" class="button small">View all achievements</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main> 
+{% endblock content %}
+{% block stylesheet %}
+  <link rel="stylesheet" href="{% static 'css/style2.css' %}">
+{% endblock stylesheet %}

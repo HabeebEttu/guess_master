@@ -64,6 +64,29 @@
   white-space: nowrap;
   border-radius: 4px;
 }
+
+/* Circular Avatar Component */
+.avatar-circular {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-color: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 18px;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 3px solid #ffffff;
+}
+
+.avatar-circular.avatar-placeholder {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-size: 24px;
+}
 .login-container {
             min-height: 100vh;
             display: flex;

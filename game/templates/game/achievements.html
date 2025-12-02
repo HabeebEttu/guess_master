@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="achievements-container">
+    <div class="achievements-header">
+        <h1>🏆 Achievements</h1>
+        <p class="achievement-count">{{ earned_count }} of {{ total_achievements }} unlocked</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ progress_percentage|default:0 }}%"></div>
+        </div>
+    </div>
+
+    <div class="achievements-grid">
+        {% for item in achievements %}
+        <div class="achievement-card {% if item.is_earned %}earned{% else %}locked{% endif %}">
+            <div class="achievement-icon">
+                <i class="{{ item.achievement.icon }}"></i>
+            </div>
+            <div class="achievement-content">
+                <h3 class="achievement-name">{{ item.achievement.name }}</h3>
+                <p class="achievement-desc">{{ item.achievement.description }}</p>
+                {% if item.is_earned %}
+                <p class="achievement-earned">
+                    ✓ Earned on {{ item.earned_at|date:"M d, Y" }}
+                </p>
+                {% else %}
+                <p class="achievement-locked">🔒 Locked</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .achievements-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .achievements-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .achievements-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        color: #1f2937;
+    }
+
+    .achievement-count {
+        font-size: 1.1rem;
+        color: #6b7280;
+        margin-bottom: 15px;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        transition: width 0.3s ease;
+    }
+
+    .achievements-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    .achievement-card {
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        gap: 15px;
+        transition: all 0.3s ease;
+        cursor: default;
+    }
+
+    .achievement-card.earned {
+        background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+        border-color: #10b981;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+
+    .achievement-card.locked {
+        opacity: 0.7;
+        background: #f9fafb;
+        border-color: #d1d5db;
+    }
+
+    .achievement-icon {
+        font-size: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 60px;
+        height: 60px;
+        background: #f3f4f6;
+        border-radius: 10px;
+    }
+
+    .achievement-card.earned .achievement-icon {
+        background: #dbeafe;
+        color: #3b82f6;
+    }
+
+    .achievement-card.locked .achievement-icon {
+        color: #9ca3af;
+    }
+
+    .achievement-content {
+        flex: 1;
+    }
+
+    .achievement-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0 0 8px 0;
+    }
+
+    .achievement-desc {
+        font-size: 0.9rem;
+        color: #6b7280;
+        margin: 0 0 10px 0;
+        line-height: 1.4;
+    }
+
+    .achievement-earned {
+        font-size: 0.85rem;
+        color: #10b981;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    .achievement-locked {
+        font-size: 0.85rem;
+        color: #9ca3af;
+        margin: 0;
+    }
+
+    @media (max-width: 768px) {
+        .achievements-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .achievements-header h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock content %}

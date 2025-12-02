@@ -301,11 +301,11 @@ footer {
             position: relative;
             display: flex;
             flex-shrink: 0;
-            overflow: hidden;
-            border-radius: 9999px;
-            width: 6rem;
-            height: 6rem;
+            overflow: visible;
+            width: 100%;
+            height: auto;
             margin: 0 auto 1rem;
+            justify-content: center;
         }
 
         .profile-avatar span {
@@ -317,6 +317,11 @@ footer {
             border-radius: 9999px;
             background-color: #f3f4f6;
             font-size: 1.5rem;
+        }
+        
+        .profile-avatar .avatar-circular {
+            width: 80px;
+            height: 80px;
         }
 
         .profile-name {
