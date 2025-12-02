@@ -1,4 +1,5 @@
-{% extends 'base.html' %} {% load static %} {% block content %}
+{% extends 'base.html' %} {% load static %}
+ {% block content %}
 <div class="login-container">
   <div class="login-form-container">
     <form class="login-form" method="POST">
@@ -11,7 +12,9 @@
       <div class="auth-choice-container">
         <div class="auth-choice">
           <div class="login-choice active">Login</div>
-          <div class="signup-choice">Register</div>
+          
+          <div class="signup-choice"><a href="{% url 'signup' %}" style="color: black; text-decoration: none;">Register</a></div>
+          
         </div>
       </div>
       <div class="form-fields">
@@ -38,10 +41,6 @@
       </div>
       <div class="terms-row">
         <div class="terms-conditions">
-          <!-- <div class="check">
-                <input type="checkbox" name="terms" id="check" />
-              </div> -->
-          <!-- <label for="check"> Accept terms and conditions </label> -->
         </div>
         <div class="forgot-link"><a href="">Forgot Password</a></div>
       </div>

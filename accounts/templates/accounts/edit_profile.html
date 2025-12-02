@@ -1,60 +1,521 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block navbar %}{% endblock navbar %}
-
-{% block stylesheet %}
-  <link rel="stylesheet" href="{% static 'css/profile.css' %}">
-{% endblock stylesheet %}
-
 {% block content %}
-<div class="profile-edit-container">
-  <div class="profile-edit-header">
-    <div class="profile-avatar-preview">
-      {% if profile.avatar %}
-        <img src="{{ profile.avatar.url }}" alt="avatar">
-      {% else %}
-        <span style="font-size:20px;color:#6b7280">No avatar</span>
-      {% endif %}
-    </div>
-    <div>
-      <h2 style="margin:0">Edit Profile</h2>
-      <div class="muted">Update your public profile and avatar</div>
-    </div>
-  </div>
+<div class="container" style="max-width: 1200px; margin:  auto; padding:9rem 0 1rem 0;">
+    <div class="profile-edit-wrapper">
+        <!-- Header Section -->
+        <div class="profile-header-section">
+            <div class="profile-header-content">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar-large">
+                        {% if profile.avatar %}
+                            <img src="{{ profile.avatar.url }}" alt="Profile Avatar" id="avatar-preview">
+                        {% else %}
+                            <div class="avatar-placeholder" id="avatar-preview">
+                                {{ user.username|slice:":2"|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <h1 class="profile-title">Edit Profile</h1>
+                    <p class="profile-subtitle">Update your personal information and avatar</p>
+                    <div class="profile-stats-mini">
+                        <div class="stat-mini">
+                            <span class="stat-value">{{ profile.total_games }}</span>
+                            <span class="stat-label">Games</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span class="stat-value">{{ profile.total_wins }}</span>
+                            <span class="stat-label">Wins</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span class="stat-value">{{ profile.win_rate }}%</span>
+                            <span class="stat-label">Win Rate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-  <form method="post" enctype="multipart/form-data" class="profile-edit-form">
-    {% csrf_token %}
-    <div class="row">
-      <div class="col-md-4">
-        <div class="form-group">
-          <label>Change Avatar</label>
-          {{ profile_form.avatar }}
-        </div>
-      </div>
-      <div class="col-md-8">
-        <div class="form-group">
-          <label for="id_first_name">First name</label>
-          <input type="text" name="first_name" id="id_first_name" value="{{ user_form.first_name.value|default:'' }}" class="form-control" placeholder="John">
-        </div>
-        <div class="form-group">
-          <label for="id_last_name">Last name</label>
-          <input type="text" name="last_name" id="id_last_name" value="{{ user_form.last_name.value|default:'' }}" class="form-control" placeholder="Doe">
-        </div>
-        <div class="form-group">
-          <label for="id_email">Email</label>
-          <input type="email" name="email" id="id_email" value="{{ user_form.email.value|default:'' }}" class="form-control" placeholder="you@example.com">
-        </div>
+        <!-- Form Section -->
+        <div class="profile-form-section">
+            <form method="post" enctype="multipart/form-data" id="profile-form">
+                {% csrf_token %}
+                
+                <!-- Avatar Upload Card -->
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <h3 class="form-card-title">
+                            <i class="fas fa-image"></i>
+                            Profile Picture
+                        </h3>
+                        <p class="form-card-description">Upload a new avatar or keep your current one</p>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="avatar-upload-zone">
+                            <input 
+                                type="file" 
+                                name="avatar" 
+                                id="avatar-input" 
+                                accept="image/*"
+                                style="display: none;"
+                            >
+                            <label for="avatar-input" class="avatar-upload-label">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="upload-text">
+                                    <span class="upload-main-text">Click to upload</span>
+                                    <span class="upload-sub-text">or drag and drop</span>
+                                </div>
+                                <span class="upload-hint">PNG, JPG up to 5MB</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="profile-edit-actions">
-          <button type="submit" class="btn btn-primary">Save changes</button>
-          <a href="{% url 'user_profile' %}" class="btn btn-secondary">Cancel</a>
+                <!-- Personal Information Card -->
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <h3 class="form-card-title">
+                            <i class="fas fa-user"></i>
+                            Personal Information
+                        </h3>
+                        <p class="form-card-description">Update your name and email address</p>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label for="id_first_name" class="form-label">
+                                    First Name
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="first_name" 
+                                    id="id_first_name" 
+                                    value="{{ user_form.first_name.value|default:'' }}" 
+                                    class="form-input" 
+                                    placeholder="Enter your first name"
+                                >
+                            </div>
+                            
+                            <div class="form-field">
+                                <label for="id_last_name" class="form-label">
+                                    Last Name
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="last_name" 
+                                    id="id_last_name" 
+                                    value="{{ user_form.last_name.value|default:'' }}" 
+                                    class="form-input" 
+                                    placeholder="Enter your last name"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="id_email" class="form-label">
+                                Email Address
+                            </label>
+                            <input 
+                                type="email" 
+                                name="email" 
+                                id="id_email" 
+                                value="{{ user_form.email.value|default:'' }}" 
+                                class="form-input" 
+                                placeholder="you@example.com"
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="id_bio" class="form-label">
+                                Bio
+                                <span class="label-optional">(Optional)</span>
+                            </label>
+                            <textarea 
+                                name="bio" 
+                                id="id_bio" 
+                                class="form-input" 
+                                rows="3" 
+                                maxlength="50"
+                                placeholder="Tell us a bit about yourself (max 50 characters)"
+                            >{{ profile.bio }}</textarea>
+                            <span class="form-hint" id="bio-counter">0 / 50 characters</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i>
+                        Save Changes
+                    </button>
+                    <a href="{% url 'user_profile' %}" class="btn-cancel">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
         </div>
-      </div>
     </div>
-  </form>
 </div>
-{% endblock %}
-{% block footer %}
-  <div class=""></div>
-{% endblock footer %}
+
+<style>
+    .profile-edit-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    /* Header Section */
+    .profile-header-section {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 1rem;
+        padding: 2rem;
+        color: white;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .profile-header-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .profile-avatar-section {
+        flex-shrink: 0;
+    }
+
+    .profile-avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 1rem;
+        overflow: hidden;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        background: white;
+    }
+
+    .profile-avatar-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #8b5cf6, #ec4899);
+        color: white;
+        font-size: 2.5rem;
+        font-weight: bold;
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .profile-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .profile-subtitle {
+        margin: 0 0 1.5rem 0;
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+
+    .profile-stats-mini {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .stat-mini {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        opacity: 0.9;
+    }
+
+    /* Form Cards */
+    .form-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+    }
+
+    .form-card-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f3f4f6;
+    }
+
+    .form-card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .form-card-title i {
+        color: #3b82f6;
+    }
+
+    .form-card-description {
+        margin: 0;
+        color: #6b7280;
+        font-size: 0.875rem;
+    }
+
+    .form-card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* Avatar Upload */
+    .avatar-upload-zone {
+        border: 2px dashed #d1d5db;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: #fafbfc;
+    }
+
+    .avatar-upload-zone:hover {
+        border-color: #3b82f6;
+        background: #f0f7ff;
+    }
+
+    .avatar-upload-label {
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .upload-icon {
+        font-size: 3rem;
+        color: #3b82f6;
+    }
+
+    .upload-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .upload-main-text {
+        font-weight: 600;
+        color: #111827;
+        font-size: 1rem;
+    }
+
+    .upload-sub-text {
+        color: #6b7280;
+        font-size: 0.875rem;
+    }
+
+    .upload-hint {
+        color: #9ca3af;
+        font-size: 0.75rem;
+    }
+
+    /* Form Fields */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #111827;
+        font-size: 0.875rem;
+    }
+
+    .label-optional {
+        font-weight: 400;
+        color: #6b7280;
+        font-size: 0.8rem;
+    }
+
+    .form-input {
+        padding: 0.75rem 1rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        color: #111827;
+        transition: all 0.2s ease;
+        background: white;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-input::placeholder {
+        color: #9ca3af;
+    }
+
+    textarea.form-input {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .form-hint {
+        font-size: 0.75rem;
+        color: #6b7280;
+    }
+
+    /* Actions */
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-save,
+    .btn-cancel {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-cancel {
+        background: #f3f4f6;
+        color: #111827;
+        border: 1px solid #d1d5db;
+    }
+
+    .btn-cancel:hover {
+        background: #e5e7eb;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .profile-header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .profile-stats-mini {
+            justify-content: center;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-cancel {
+            order: 2;
+        }
+    }
+</style>
+
+<script>
+    // Avatar preview
+    const avatarInput = document.getElementById('avatar-input');
+    const avatarPreview = document.getElementById('avatar-preview');
+    
+    avatarInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (avatarPreview.tagName === 'IMG') {
+                    avatarPreview.src = e.target.result;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    avatarPreview.parentElement.innerHTML = '';
+                    avatarPreview.parentElement.appendChild(img);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Bio character counter
+    const bioInput = document.getElementById('id_bio');
+    const bioCounter = document.getElementById('bio-counter');
+    
+    function updateBioCounter() {
+        const length = bioInput.value.length;
+        bioCounter.textContent = `${length} / 50 characters`;
+        
+        if (length > 45) {
+            bioCounter.style.color = '#ef4444';
+        } else if (length > 35) {
+            bioCounter.style.color = '#f59e0b';
+        } else {
+            bioCounter.style.color = '#6b7280';
+        }
+    }
+    
+    bioInput.addEventListener('input', updateBioCounter);
+    updateBioCounter(); // Initial update
+</script>
+
+{% endblock content %}

@@ -35,7 +35,7 @@ def get_or_create_achievements():
             'achievement_type': 'streak',
             'threshold': 10,
         },
-        # Difficulty achievements
+        
         {
             'name': 'Easy Peasy',
             'description': 'Win an Easy game',

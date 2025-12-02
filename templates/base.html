@@ -62,7 +62,8 @@
         <div class="" style="display: flex; align-items: center; gap: 7px; ">
           <div class="" style="scale: 70%;">
             {% if user.is_authenticated %}
-              {% include 'includes/avatar.html' with user_profile=profile %}
+            <a href="{% url 'user_profile' %}">
+              {% include 'includes/avatar.html' with user_profile=profile %}</a>
             {% endif %}
         </div>
         <div class="login-button">

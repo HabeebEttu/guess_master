@@ -10,7 +10,6 @@
         </div>
         
         <div class="leaderboard">
-            <!-- Tab Navigation -->
             <div class="leaderboard-tab-heade" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
                 <button class="leaderboard-tab" data-period="daily">
                     Daily
@@ -22,19 +21,14 @@
                     All Time
                 </button>
             </div>
-            
-            <!-- Loading State -->
             <div id="loading-spinner" style="display: none; text-align: center; padding: 3rem;">
                 <div class="spinner"></div>
                 <p style="margin-top: 1rem; color: #6b7280;">Loading leaderboard...</p>
             </div>
             
-            <!-- Leaderboard Items Container -->
             <div id="leaderboard-items" class="items">
-                <!-- Items will be populated by JavaScript -->
             </div>
             
-            <!-- Current User Rank (if outside top 50) -->
             <div id="user-rank-display" style="display: none; margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 0.75rem; border: 2px solid #fbbf24;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <div>
@@ -67,7 +61,6 @@
     const API_URL = "{% url 'leaderboard_api' %}";
     let currentPeriod = 'all_time';
     
-    // DOM Elements
     const tabButtons = document.querySelectorAll('.leaderboard-tab');
     const itemsContainer = document.getElementById('leaderboard-items');
     const loadingSpinner = document.getElementById('loading-spinner');

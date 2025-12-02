@@ -1,0 +1,84 @@
+/* Toast Messages Container */
+.messages {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 999999999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+}
+
+/* Toast Container with Animation */
+.toast-container {
+    animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(450px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOutRight {
+    from { transform: translateX(0) scale(1); opacity: 1; }
+    to { transform: translateX(450px) scale(0.8); opacity: 0; }
+}
+
+/* Toast Base Styling */
+.toast {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 16px 20px;
+    min-width: 320px;
+    position: relative;
+    overflow: hidden;
+    border-left: 5px solid;
+    transition: all 0.3s ease;
+}
+
+.toast:hover { transform: translateY(-2px); }
+
+/* Toast Content */
+.toast-content { display: flex; align-items: flex-start; gap: 14px; position: relative; z-index: 1; }
+.toast-icon { font-size: 22px; flex-shrink: 0; line-height: 1; }
+.toast-message { flex: 1; font-size: 14px; line-height: 1.5; color: #374151; font-weight: 500; padding-right: 8px; }
+
+/* Close Button */
+.toast-close { position: absolute; top: 12px; right: 12px; background: transparent; border: none; color: #9ca3af; cursor: pointer; padding: 4px; border-radius: 6px; transition: all 0.2s; font-size: 16px; width: 24px; height: 24px; z-index: 2; }
+.toast-close:hover { background: rgba(0,0,0,0.05); color: #374151; transform: rotate(90deg); }
+
+/* Error Toast (Red) */
+.toast.error, .toast.alert-error { border-left-color: #ef4444; background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%); }
+.toast.error .toast-icon, .toast.alert-error .toast-icon { color: #ef4444; }
+
+/* Success Toast (Green) */
+.toast.success, .toast.alert-success { border-left-color: #10b981; background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); }
+.toast.success .toast-icon, .toast.alert-success .toast-icon { color: #10b981; }
+
+/* Warning Toast (Orange) */
+.toast.warning, .toast.alert-warning { border-left-color: #f59e0b; background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%); }
+.toast.warning .toast-icon, .toast.alert-warning .toast-icon { color: #f59e0b; }
+
+/* Info Toast (Blue) */
+.toast.info, .toast.alert-info { border-left-color: #3b82f6; background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%); }
+.toast.info .toast-icon, .toast.alert-info .toast-icon { color: #3b82f6; }
+
+/* Progress Bar */
+.toast-progress { position: absolute; bottom: 0; left: 0; height: 4px; width: 100%; transform-origin: left; animation: progressBar 5s linear forwards; }
+.toast.error .toast-progress, .toast.alert-error .toast-progress { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.toast.success .toast-progress, .toast.alert-success .toast-progress { background: linear-gradient(90deg, #10b981, #059669); }
+.toast.warning .toast-progress, .toast.alert-warning .toast-progress { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.toast.info .toast-progress, .toast.alert-info .toast-progress { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+
+@keyframes progressBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+    .messages { left: 12px; right: 12px; top: 12px; max-width: none; }
+    .toast { min-width: auto; padding: 14px 16px; }
+    .toast-message { font-size: 13px; padding-right: 20px; }
+    @keyframes slideInRight { from { transform: translateY(-100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes slideOutRight { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-100px) scale(0.9); opacity: 0; } }
+}

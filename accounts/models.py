@@ -12,7 +12,6 @@ class UserProfile(models.Model):
     updated_at = models.DateTimeField(auto_now_add = True)
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     
-    # Streak tracking
     current_streak = models.IntegerField(default=0)
     best_streak = models.IntegerField(default=0)
     last_game_won = models.BooleanField(default=False)

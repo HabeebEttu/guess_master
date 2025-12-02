@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -72,6 +73,186 @@ TEMPLATES = [
     },
 ]
 
+# Jazzmin Settings
+JAZZMIN_SETTINGS = {
+    # Title on the login screen
+    "site_title": "Game Admin",
+    
+    # Title on the brand
+    "site_header": "Game Portal",
+    
+    # Logo to use for your site
+    "site_brand": "GuessMaster Admin",
+    
+    # Logo for login form
+    # "login_logo": None,
+    
+    # Logo for the navbar
+    # "site_logo": "images/logo.png",
+    
+    # Welcome text on the login screen
+    "welcome_sign": "Welcome to Game Admin Portal",
+    
+    # Copyright on the footer
+    "copyright": "Guess Master Admin 2025",
+    
+    # The model admin to search from the search bar
+    "search_model": "auth.User",
+    
+    # Field name on user model that contains avatar
+    "user_avatar": None,
+    
+    ############
+    # Top Menu #
+    ############
+    
+    "topmenu_links": [
+        # Url that gets reversed (Permissions can be added)
+        {"name": "Home", "url": "admin:index", "permissions": ["auth.view_user"]},
+        
+        # External url
+        {"name": "View Site", "url": "/", "new_window": True},
+        
+        # Model admin to link to (Permissions checked against model)
+        # {"model": "auth.User"},
+        
+        # App with dropdown menu to all its models pages
+        # {"app": "your_app"},
+    ],
+    
+    #############
+    # User Menu #
+    #############
+    
+    "usermenu_links": [
+        {"name": "View Site", "url": "/", "new_window": True},
+        {"model": "auth.user"}
+    ],
+    
+    #############
+    # Side Menu #
+    #############
+    
+    # Whether to display the side menu
+    "show_sidebar": True,
+    
+    # Whether to aut expand the menu
+    "navigation_expanded": True,
+    
+    # Hide these apps when generating side menu
+    "hide_apps": [],
+    
+    # Hide these models when generating side menu
+    "hide_models": [],
+    
+    # List of apps to base side menu ordering off of
+    # "order_with_respect_to": ["auth", "your_app"],
+    
+    # Custom links to append to app groups, keyed on app name
+    # "custom_links": {
+    #     "your_app": [{
+    #         "name": "Make Messages",
+    #         "url": "make_messages",
+    #         "icon": "fas fa-comments",
+    #         "permissions": ["your_app.view_yourmodel"]
+    #     }]
+    # },
+    
+    # Custom icons for side menu apps/models
+    "icons": {
+    "auth": "fas fa-users-cog",
+    "auth.user": "fas fa-user",
+    "auth.Group": "fas fa-users",
+    
+    "your_app.Game": "fas fa-gamepad",
+    "your_app.Player": "fas fa-user-circle",
+    "your_app.Score": "fas fa-trophy",
+    "your_app.Leaderboard": "fas fa-list-ol",
+    "your_app.Difficulty": "fas fa-signal",
+},
+    
+    # Icons that are used when one is not manually specified
+    "default_icon_parents": "fas fa-chevron-circle-right",
+    "default_icon_children": "fas fa-circle",
+    
+    #################
+    # Related Modal #
+    #################
+    
+    # Use modals instead of popups
+    "related_modal_active": False,
+    
+    #############
+    # UI Tweaks #
+    #############
+    
+    # Relative paths to custom CSS/JS scripts (must be present in static files)
+    "custom_css": None,
+    "custom_js": None,
+    
+    # Whether to show the UI customizer on the sidebar
+    "show_ui_builder": True,
+    
+    ###############
+    # Change view #
+    ###############
+    
+    # Render out the change view as a single form, or in tabs
+    "changeform_format": "horizontal_tabs",
+    # "changeform_format": "vertical_tabs",
+    # "changeform_format": "collapsible",
+    # "changeform_format": "carousel",
+    
+    # Override the change form on a per modeladmin basis
+    # "changeform_format_overrides": {
+    #     "auth.user": "collapsible",
+    #     "auth.group": "vertical_tabs",
+    # },
+    
+    # Add a language dropdown into the admin
+    # "language_chooser": True,
+}
+
+# UI Tweaks - Customize colors and layout
+JAZZMIN_UI_TWEAKS = {
+    "navbar_small_text": False,
+    "footer_small_text": False,
+    "body_small_text": False,
+    "brand_small_text": False,
+    "brand_colour": "navbar-primary",
+    "accent": "accent-primary",
+    "navbar": "navbar-white navbar-light",
+    "no_navbar_border": False,
+    "navbar_fixed": True,
+    "layout_boxed": False,
+    "footer_fixed": False,
+    "sidebar_fixed": True,
+    "sidebar": "sidebar-dark-primary",
+    "sidebar_nav_small_text": False,
+    "sidebar_disable_expand": False,
+    "sidebar_nav_child_indent": False,
+    "sidebar_nav_compact_style": False,
+    "sidebar_nav_legacy_style": False,
+    "sidebar_nav_flat_style": True,
+    
+    # Choose from available themes
+    # https://bootswatch.com/
+    "theme": "flatly",  # Options: cerulean, cosmo, cyborg, darkly, flatly, journal, litera, lumen, lux, materia, minty, pulse, sandstone, simplex, sketchy, slate, solar, spacelab, superhero, united, yeti
+    
+    "dark_mode_theme": None,
+    
+    "button_classes": {
+        "primary": "btn-primary",
+        "secondary": "btn-secondary",
+        "info": "btn-info",
+        "warning": "btn-warning",
+        "danger": "btn-danger",
+        "success": "btn-success"
+    },
+    
+    "actions_sticky_top": False,
+    
+}
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
 # Message tags mapping for Bootstrap/Tailwind classes
